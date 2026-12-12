@@ -1,0 +1,41 @@
+# PharmaTrack Phase VI – SQL Performance Comparison
+
+**Student:** Alice Mutamba  
+**Student ID:** 27688  
+**Group:** B  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**Project:** PharmaTrack – Pharmacy Inventory and Expiry Monitoring System
+
+## Transaction 1: Single-Date Sales Lookup
+
+The first transaction retrieved the sales date, category code and sales quantity for category M01AB on 8 October 2019.
+
+- CPU time: 0.04 seconds
+- Elapsed time: 0.03 seconds
+- Physical reads: 0
+- Logical reads: 7
+- Rows returned: 1
+- Execution plan: Index unique scan using PK_DAILY_CATEGORY_SALES.
+
+The primary-key index enabled Oracle to locate the requested record efficiently without scanning the entire table.
+
+## Transaction 2: Category Sales Summary
+
+The second transaction calculated the number of sales days and total sales for each medicine category, then sorted the results by total sales.
+
+- CPU time: 0.00 seconds (rounded by TKPROF)
+- Elapsed time: 0.01 seconds
+- Physical reads: 0
+- Logical reads: 60
+- Rows returned: 8
+- Execution plan: Full table scan, hash group by and sort order by.
+
+Oracle examined all 16,848 records to calculate the eight category summaries.
+
+## Comparison and Conclusion
+
+Transaction 1 used fewer logical reads because it retrieved only one record through the primary-key index. Transaction 2 required more logical reads because it scanned the sales table and performed grouping and sorting operations.
+
+Both transactions recorded zero physical reads. The results demonstrate that indexes are useful for selective record retrieval, while full table scans and aggregation operations are appropriate for reports that summarize many records.
+
+SQL Trace and TKPROF were successfully used to collect and analyze the two transactions.
